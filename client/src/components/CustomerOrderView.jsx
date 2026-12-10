@@ -19,6 +19,7 @@ import {
 import { api } from '../api.js';
 import { QrCodeSvg } from './QrCodeSvg.jsx';
 import { WhileWeBrew } from './WhileWeBrew.jsx';
+import { CategoryIcon } from './CategoryIcon.jsx';
 
 const CATEGORIES = ['All', 'Coffee', 'Tea', 'Snacks', 'Desserts'];
 const STEPS = ['Pending', 'Preparing', 'Served', 'Paid'];
@@ -312,7 +313,7 @@ export function CustomerOrderView({ tableId, tables, menu }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
           <button
             type="button"
-            className="nav-tab"
+            className="btn btn-sm"
             onClick={() => handleServiceRequest('Water')}
             title="Call Waiter / Water"
           >
@@ -320,7 +321,7 @@ export function CustomerOrderView({ tableId, tables, menu }) {
           </button>
           <button
             type="button"
-            className="nav-tab"
+            className="btn btn-sm"
             onClick={() => handleServiceRequest('Bill')}
             title="Request Final Bill"
           >
@@ -329,26 +330,25 @@ export function CustomerOrderView({ tableId, tables, menu }) {
           {viewStep !== 'landing' && (
             <button
               type="button"
-              className="nav-tab"
+              className="btn btn-sm"
               onClick={() => navigateStep('landing')}
             >
-              <ArrowLeft size={14} /> Welcome
+              <ArrowLeft size={13} /> Welcome
             </button>
           )}
           {viewStep !== 'menu' && (
             <button
               type="button"
-              className="nav-tab active"
+              className="btn btn-sm btn-primary"
               onClick={() => openMenu('All')}
             >
-              Menu <ArrowRight size={14} />
+              Menu <ArrowRight size={13} />
             </button>
           )}
           {trackedOrder && viewStep !== 'tracking' && (
             <button
               type="button"
-              className="nav-tab"
-              style={{ borderColor: 'rgba(230,195,165,0.45)', color: '#e6c3a5' }}
+              className="btn btn-sm btn-accent"
               onClick={() => navigateStep('tracking')}
             >
               Food Progress ({trackedOrder.status})
@@ -472,37 +472,43 @@ export function CustomerOrderView({ tableId, tables, menu }) {
       {/* STEP 1: Customer QR Landing Page */}
       {viewStep === 'landing' && (
         <div>
-          <section
-            style={{
-              background: '#1c1917',
-              color: '#f7f5f0',
-              padding: '3.5rem 1.5rem 3.8rem',
-              borderBottom: '1px solid rgba(255,255,255,0.08)',
-            }}
-          >
-            <div style={{ maxWidth: '760px', margin: '0 auto', textAlign: 'center' }}>
+          <section style={{ maxWidth: '920px', margin: '0 auto', padding: '1.75rem 1.25rem 0' }}>
+            <div
+              style={{
+                background: 'radial-gradient(circle at 88% 18%, rgba(154, 74, 36, 0.12), transparent 48%), linear-gradient(135deg, #ffffff 0%, #f8f1e7 100%)',
+                border: '1px solid var(--border)',
+                borderRadius: '22px',
+                padding: '2.8rem 1.75rem',
+                boxShadow: 'var(--shadow-md)',
+                textAlign: 'center',
+              }}
+            >
               <div
                 style={{
-                  display: 'inline-block',
-                  border: '1px solid rgba(230, 195, 165, 0.3)',
-                  color: '#e6c3a5',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '0.45rem',
+                  background: '#fff',
+                  border: '1px solid var(--border)',
+                  color: 'var(--ink)',
                   borderRadius: '999px',
-                  padding: '0.25rem 0.9rem',
-                  fontSize: '0.76rem',
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
+                  padding: '0.3rem 0.95rem',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
                   marginBottom: '1.1rem',
+                  boxShadow: 'var(--shadow-xs)',
                 }}
               >
-                Welcome to The Jovix Cafe · Seated at {table?.name || `Table ${tableId}`}
+                <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981' }} />
+                Seated at {table?.name || `Table ${tableId}`} · Kitchen Open
               </div>
 
               <h2
                 style={{
                   margin: 0,
-                  fontSize: 'clamp(2rem, 4.5vw, 3rem)',
-                  lineHeight: 1.12,
-                  color: '#f7f5f0',
+                  fontSize: 'clamp(1.95rem, 4.5vw, 2.9rem)',
+                  lineHeight: 1.1,
+                  color: 'var(--ink)',
                 }}
               >
                 Single-Estate Filter Coffee, Kadak Chai &amp; Indian Kitchen
@@ -510,10 +516,10 @@ export function CustomerOrderView({ tableId, tables, menu }) {
 
               <p
                 style={{
-                  margin: '1rem auto 1.8rem',
-                  maxWidth: '540px',
-                  fontSize: '0.98rem',
-                  color: '#bfb6ad',
+                  margin: '0.95rem auto 1.75rem',
+                  maxWidth: '520px',
+                  fontSize: '0.97rem',
+                  color: 'var(--ink-muted)',
                   lineHeight: 1.65,
                 }}
               >
@@ -525,7 +531,7 @@ export function CustomerOrderView({ tableId, tables, menu }) {
                 <button
                   type="button"
                   className="btn btn-accent"
-                  style={{ padding: '0.78rem 1.6rem', fontSize: '0.94rem' }}
+                  style={{ padding: '0.8rem 1.65rem', fontSize: '0.94rem' }}
                   onClick={() => openMenu('All')}
                 >
                   Explore Menu &amp; Order <ArrowRight size={16} />
@@ -534,12 +540,7 @@ export function CustomerOrderView({ tableId, tables, menu }) {
                   <button
                     type="button"
                     className="btn"
-                    style={{
-                      padding: '0.78rem 1.25rem',
-                      background: 'transparent',
-                      borderColor: 'rgba(255,255,255,0.22)',
-                      color: '#f7f5f0',
-                    }}
+                    style={{ padding: '0.8rem 1.25rem' }}
                     onClick={() => navigateStep('tracking')}
                   >
                     Track My Food ({trackedOrder.status})
@@ -549,12 +550,10 @@ export function CustomerOrderView({ tableId, tables, menu }) {
             </div>
           </section>
 
-          <section style={{ maxWidth: '880px', margin: '0 auto', padding: '2.4rem 1.25rem 3rem' }}>
+          <section style={{ maxWidth: '920px', margin: '0 auto', padding: '2.2rem 1.25rem 3rem' }}>
             <div style={{ textAlign: 'center', marginBottom: '1.4rem' }}>
-              <div style={{ fontSize: '0.74rem', textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--accent)', fontWeight: 600 }}>
-                The Jovix Cafe Signatures
-              </div>
-              <h3 style={{ margin: '0.2rem 0 0', fontSize: '1.45rem' }}>
+              <div className="eyebrow">The Jovix Cafe Signatures</div>
+              <h3 style={{ margin: '0.15rem 0 0', fontSize: '1.5rem' }}>
                 Crafted Fresh Today
               </h3>
             </div>
@@ -562,35 +561,28 @@ export function CustomerOrderView({ tableId, tables, menu }) {
             <div
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
                 gap: '1rem',
-                marginBottom: '2rem',
+                marginBottom: '1.75rem',
               }}
             >
               {signaturePicks.map((item) => (
-                <div
-                  key={item.id}
-                  className="card"
-                  style={{
-                    padding: '1.15rem',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    gap: '0.75rem',
-                  }}
-                >
+                <div key={item.id} className="menu-card">
                   <div>
-                    <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--accent)', fontWeight: 600 }}>
-                      {item.category}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+                      <CategoryIcon category={item.category} size={15} />
+                      <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', fontWeight: 700 }}>
+                        {item.category}
+                      </span>
                     </div>
-                    <h4 className="font-display" style={{ margin: '0.3rem 0', fontSize: '1.08rem' }}>
+                    <h4 className="font-display" style={{ margin: '0.15rem 0 0.25rem', fontSize: '1.08rem' }}>
                       {item.name}
                     </h4>
                     <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--ink-muted)', lineHeight: 1.45 }}>
                       {item.description}
                     </p>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '0.5rem', borderTop: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '0.55rem', borderTop: '1px solid #f2f0eb' }}>
                     <span className="font-mono" style={{ fontWeight: 600 }}>
                       ₹{item.price}
                     </span>
@@ -916,15 +908,24 @@ export function CustomerOrderView({ tableId, tables, menu }) {
                   return (
                     <div key={item.id} className={`menu-card ${!item.available ? 'out-of-stock' : ''}`}>
                       <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem' }}>
-                          <span style={{ fontWeight: 600, color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                            {item.category}
-                          </span>
-                          {!item.available && (
-                            <span style={{ color: 'var(--danger)', fontWeight: 600 }}>Out of stock</span>
-                          )}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <CategoryIcon category={item.category} size={15} />
+                            <span style={{ fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: '0.69rem' }}>
+                              {item.category}
+                            </span>
+                          </div>
+                          {!item.available ? (
+                            <span style={{ color: 'var(--danger)', fontWeight: 700, fontSize: '0.69rem', background: 'var(--danger-soft)', padding: '0.12rem 0.45rem', borderRadius: '999px' }}>
+                              Out of stock
+                            </span>
+                          ) : item.tag ? (
+                            <span style={{ color: 'var(--ink-muted)', fontWeight: 600, fontSize: '0.68rem', background: 'var(--surface-alt)', padding: '0.12rem 0.48rem', borderRadius: '999px' }}>
+                              {item.tag}
+                            </span>
+                          ) : null}
                         </div>
-                        <h3 style={{ margin: '0.3rem 0 0.22rem', fontSize: '1.02rem' }}>{item.name}</h3>
+                        <h3 style={{ margin: '0.1rem 0 0.22rem', fontSize: '1.02rem' }}>{item.name}</h3>
                         <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-muted)', lineHeight: 1.45 }}>
                           {item.description}
                         </p>

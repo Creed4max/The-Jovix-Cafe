@@ -74,11 +74,13 @@ export function SummaryView({ orders, onUpdateStatus, onOpenReceipt, refreshKey 
       {/* KPI Cards */}
       <div className="kpi-grid">
         <div className="kpi-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ink-muted)', fontSize: '0.82rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--ink-muted)', fontSize: '0.82rem' }}>
             <span>Today&apos;s Revenue</span>
-            <IndianRupee size={17} color="#8c4a27" />
+            <span className="icon-badge" style={{ background: '#fdf4ef', color: '#9a4a24' }}>
+              <IndianRupee size={16} />
+            </span>
           </div>
-          <div className="font-mono" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.35rem' }}>
+          <div className="font-mono" style={{ fontSize: '1.7rem', fontWeight: 700, marginTop: '0.35rem' }}>
             ₹{Math.round(summary.totalSales)}
           </div>
           <div style={{ fontSize: '0.76rem', color: 'var(--sage)', marginTop: '0.2rem' }}>
@@ -87,11 +89,13 @@ export function SummaryView({ orders, onUpdateStatus, onOpenReceipt, refreshKey 
         </div>
 
         <div className="kpi-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ink-muted)', fontSize: '0.82rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--ink-muted)', fontSize: '0.82rem' }}>
             <span>Covers &amp; Tickets</span>
-            <ShoppingBag size={17} color="#2b4969" />
+            <span className="icon-badge" style={{ background: '#eff6ff', color: '#1d4ed8' }}>
+              <ShoppingBag size={16} />
+            </span>
           </div>
-          <div className="font-mono" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.35rem' }}>
+          <div className="font-mono" style={{ fontSize: '1.7rem', fontWeight: 700, marginTop: '0.35rem' }}>
             {summary.totalOrders}
           </div>
           <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>
@@ -100,11 +104,13 @@ export function SummaryView({ orders, onUpdateStatus, onOpenReceipt, refreshKey 
         </div>
 
         <div className="kpi-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ink-muted)', fontSize: '0.82rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--ink-muted)', fontSize: '0.82rem' }}>
             <span>Average Check</span>
-            <TrendingUp size={17} color="#215e3f" />
+            <span className="icon-badge" style={{ background: '#ecfdf3', color: '#156b43' }}>
+              <TrendingUp size={16} />
+            </span>
           </div>
-          <div className="font-mono" style={{ fontSize: '1.65rem', fontWeight: 700, marginTop: '0.35rem' }}>
+          <div className="font-mono" style={{ fontSize: '1.7rem', fontWeight: 700, marginTop: '0.35rem' }}>
             ₹{summary.avgOrderValue}
           </div>
           <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', marginTop: '0.2rem' }}>
@@ -113,9 +119,11 @@ export function SummaryView({ orders, onUpdateStatus, onOpenReceipt, refreshKey 
         </div>
 
         <div className="kpi-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ink-muted)', fontSize: '0.82rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--ink-muted)', fontSize: '0.82rem' }}>
             <span>Service Pipeline</span>
-            <Clock size={17} color="#995c15" />
+            <span className="icon-badge" style={{ background: '#fffbeb', color: '#b45309' }}>
+              <Clock size={16} />
+            </span>
           </div>
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.55rem' }}>
             <span className="status-pill status-Pending">Pending: {statusCounts.Pending}</span>

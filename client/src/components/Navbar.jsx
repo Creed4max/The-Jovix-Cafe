@@ -54,7 +54,7 @@ export function Navbar({
         </div>
         <div>
           <h1 className="brand-title">The Jovix Cafe</h1>
-          <div className="brand-sub">Hospitality &amp; Operations Suite</div>
+          <div className="brand-sub">Hospitality &amp; Operations</div>
         </div>
       </div>
 
@@ -85,17 +85,7 @@ export function Navbar({
         {role === 'Admin' && (
           <button
             type="button"
-            className="nav-tab"
-            style={
-              happyHourActive
-                ? {
-                    background: '#f7e6cf',
-                    color: '#181411',
-                    borderColor: '#f7e6cf',
-                    fontWeight: 600,
-                  }
-                : { borderColor: 'rgba(196, 149, 99, 0.25)' }
-            }
+            className={`btn btn-sm ${happyHourActive ? 'btn-accent' : ''}`}
             onClick={onToggleHappyHour}
             title="Toggle 15% Happy Hour privilege on Tea & Iced brews"
           >
@@ -109,30 +99,30 @@ export function Navbar({
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.35rem',
-            background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(196, 149, 99, 0.25)',
+            background: 'var(--surface-alt)',
+            border: '1px solid var(--border)',
             borderRadius: '8px',
-            padding: '0.3rem 0.55rem',
+            padding: '0.32rem 0.6rem',
           }}
         >
-          <ShieldCheck size={13} color="#e6c59c" />
+          <ShieldCheck size={14} color="#9a4a24" />
           <select
             aria-label="Staff Role"
             value={role}
             onChange={(e) => onChangeRole(e.target.value)}
             style={{
               background: 'transparent',
-              color: '#f6f3ec',
+              color: 'var(--ink)',
               border: 'none',
               fontSize: '0.8rem',
-              fontWeight: 500,
+              fontWeight: 600,
               outline: 'none',
               cursor: 'pointer',
             }}
           >
-            <option value="Admin" style={{ color: '#1a1613' }}>Proprietor · Admin</option>
-            <option value="Cashier" style={{ color: '#1a1613' }}>Steward · Cashier</option>
-            <option value="Chef" style={{ color: '#1a1613' }}>Kitchen · Chef</option>
+            <option value="Admin">Proprietor · Admin</option>
+            <option value="Cashier">Steward · Cashier</option>
+            <option value="Chef">Kitchen · Chef</option>
           </select>
         </div>
       </div>

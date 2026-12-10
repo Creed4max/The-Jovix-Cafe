@@ -23,6 +23,7 @@ import {
 import { api } from '../api.js';
 import { TableQrModal } from './TableQrModal.jsx';
 import { ReservationsModal } from './ReservationsModal.jsx';
+import { CategoryIcon } from './CategoryIcon.jsx';
 
 const CATEGORIES = ['All', 'Coffee', 'Tea', 'Snacks', 'Desserts'];
 const QUICK_NOTES = ['Less sugar', 'No ice', 'Warm'];
@@ -476,7 +477,9 @@ export function PosView({
                     Res · {tableRes.time_slot}
                   </span>
                 ) : (
-                  <span style={{ fontSize: '0.73rem', color: 'var(--ink-muted)' }}>Open</span>
+                  <span style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#10b981' }} /> Available
+                  </span>
                 )}
               </button>
             );
@@ -668,33 +671,52 @@ export function PosView({
                   className={`menu-card ${!item.available ? 'out-of-stock' : ''}`}
                 >
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
-                      <span
-                        style={{
-                          fontSize: '0.7rem',
-                          fontWeight: 600,
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.06em',
-                          color: 'var(--accent)',
-                        }}
-                      >
-                        {item.category}
-                      </span>
-                      {!item.available && (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <CategoryIcon category={item.category} size={15} />
                         <span
                           style={{
-                            fontSize: '0.7rem',
-                            fontWeight: 600,
+                            fontSize: '0.69rem',
+                            fontWeight: 700,
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.07em',
+                            color: 'var(--ink-muted)',
+                          }}
+                        >
+                          {item.category}
+                        </span>
+                      </div>
+                      {!item.available ? (
+                        <span
+                          style={{
+                            fontSize: '0.69rem',
+                            fontWeight: 700,
                             color: 'var(--danger)',
+                            background: 'var(--danger-soft)',
+                            padding: '0.12rem 0.45rem',
+                            borderRadius: '999px',
                           }}
                         >
                           Out of stock
                         </span>
-                      )}
+                      ) : item.tag ? (
+                        <span
+                          style={{
+                            fontSize: '0.68rem',
+                            fontWeight: 600,
+                            color: 'var(--ink-muted)',
+                            background: 'var(--surface-alt)',
+                            padding: '0.12rem 0.48rem',
+                            borderRadius: '999px',
+                          }}
+                        >
+                          {item.tag}
+                        </span>
+                      ) : null}
                     </div>
 
-                    <h3 style={{ margin: '0.32rem 0 0.22rem', fontSize: '1.02rem' }}>{item.name}</h3>
-                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--ink-muted)', lineHeight: 1.42 }}>
+                    <h3 style={{ margin: '0.1rem 0 0.25rem', fontSize: '1.03rem' }}>{item.name}</h3>
+                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--ink-muted)', lineHeight: 1.44 }}>
                       {item.description}
                     </p>
                   </div>
