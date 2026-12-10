@@ -20,6 +20,7 @@ import { api } from '../api.js';
 import { QrCodeSvg } from './QrCodeSvg.jsx';
 import { WhileWeBrew } from './WhileWeBrew.jsx';
 import { CategoryIcon } from './CategoryIcon.jsx';
+import { getDishPhoto } from '../dishMedia.js';
 
 const CATEGORIES = ['All', 'Coffee', 'Tea', 'Snacks', 'Desserts'];
 const STEPS = ['Pending', 'Preparing', 'Served', 'Paid'];
@@ -299,8 +300,12 @@ export function CustomerOrderView({ tableId, tables, menu }) {
           style={{ cursor: 'pointer' }}
           onClick={() => navigateStep('landing')}
         >
-          <div className="brand-icon">
-            <Coffee size={18} />
+          <div className="brand-icon" style={{ background: '#fff', padding: '2px', border: '1px solid var(--border)' }}>
+            <img
+              src="/logo.jpg"
+              alt="The Jovix Cafe Logo"
+              style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '8px' }}
+            />
           </div>
           <div>
             <h1 className="brand-title">The Jovix Cafe</h1>
@@ -472,85 +477,159 @@ export function CustomerOrderView({ tableId, tables, menu }) {
       {/* STEP 1: Customer QR Landing Page */}
       {viewStep === 'landing' && (
         <div>
-          <section style={{ maxWidth: '920px', margin: '0 auto', padding: '1.75rem 1.25rem 0' }}>
+          <section style={{ maxWidth: '960px', margin: '0 auto', padding: '1.75rem 1.25rem 0' }}>
             <div
               style={{
                 background: 'radial-gradient(circle at 88% 18%, rgba(154, 74, 36, 0.12), transparent 48%), linear-gradient(135deg, #ffffff 0%, #f8f1e7 100%)',
                 border: '1px solid var(--border)',
                 borderRadius: '22px',
-                padding: '2.8rem 1.75rem',
+                padding: '2rem',
                 boxShadow: 'var(--shadow-md)',
-                textAlign: 'center',
               }}
+              className="hero-split"
             >
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  background: '#fff',
-                  border: '1px solid var(--border)',
-                  color: 'var(--ink)',
-                  borderRadius: '999px',
-                  padding: '0.3rem 0.95rem',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  marginBottom: '1.1rem',
-                  boxShadow: 'var(--shadow-xs)',
-                }}
-              >
-                <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981' }} />
-                Seated at {table?.name || `Table ${tableId}`} · Kitchen Open
-              </div>
-
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: 'clamp(1.95rem, 4.5vw, 2.9rem)',
-                  lineHeight: 1.1,
-                  color: 'var(--ink)',
-                }}
-              >
-                Single-Estate Filter Coffee, Kadak Chai &amp; Indian Kitchen
-              </h2>
-
-              <p
-                style={{
-                  margin: '0.95rem auto 1.75rem',
-                  maxWidth: '520px',
-                  fontSize: '0.97rem',
-                  color: 'var(--ink-muted)',
-                  lineHeight: 1.65,
-                }}
-              >
-                Freshly brewed to order at your table. Pair any Coffee or Chai with Bombay Masala
-                Toast, Bun Maska, or Hot Gulab Jamun for an automatic 10% combo privilege.
-              </p>
-
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className="btn btn-accent"
-                  style={{ padding: '0.8rem 1.65rem', fontSize: '0.94rem' }}
-                  onClick={() => openMenu('All')}
+              <div>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.45rem',
+                    background: '#fff',
+                    border: '1px solid var(--border)',
+                    color: 'var(--ink)',
+                    borderRadius: '999px',
+                    padding: '0.3rem 0.9rem',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    marginBottom: '1rem',
+                    boxShadow: 'var(--shadow-xs)',
+                  }}
                 >
-                  Explore Menu &amp; Order <ArrowRight size={16} />
-                </button>
-                {trackedOrder && (
+                  <span style={{ width: '7px', height: '7px', borderRadius: '50%', background: '#10b981' }} />
+                  Seated at {table?.name || `Table ${tableId}`} · Kitchen Open
+                </div>
+
+                <h2
+                  style={{
+                    margin: 0,
+                    fontSize: 'clamp(1.85rem, 4vw, 2.7rem)',
+                    lineHeight: 1.1,
+                    color: 'var(--ink)',
+                  }}
+                >
+                  Single-Estate Filter Coffee, Kadak Chai &amp; Indian Kitchen
+                </h2>
+
+                <p
+                  style={{
+                    margin: '0.95rem 0 1.5rem',
+                    fontSize: '0.95rem',
+                    color: 'var(--ink-muted)',
+                    lineHeight: 1.65,
+                  }}
+                >
+                  Freshly brewed to order at your table. Pair any Coffee or Chai with Bombay Masala
+                  Toast, Bun Maska, or Hot Gulab Jamun for an automatic 10% combo privilege.
+                </p>
+
+                <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', justifyContent: 'inherit' }}>
                   <button
                     type="button"
-                    className="btn"
-                    style={{ padding: '0.8rem 1.25rem' }}
-                    onClick={() => navigateStep('tracking')}
+                    className="btn btn-accent"
+                    style={{ padding: '0.8rem 1.55rem', fontSize: '0.93rem' }}
+                    onClick={() => openMenu('All')}
                   >
-                    Track My Food ({trackedOrder.status})
+                    Explore Menu &amp; Order <ArrowRight size={16} />
                   </button>
-                )}
+                  {trackedOrder && (
+                    <button
+                      type="button"
+                      className="btn"
+                      style={{ padding: '0.8rem 1.2rem' }}
+                      onClick={() => navigateStep('tracking')}
+                    >
+                      Track My Food ({trackedOrder.status})
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  position: 'relative',
+                  borderRadius: '16px',
+                  overflow: 'hidden',
+                  boxShadow: 'var(--shadow-md)',
+                  border: '1px solid var(--border)',
+                  aspectRatio: '4 / 3',
+                }}
+              >
+                <img
+                  src="/images/hero-cafe.jpg"
+                  alt="The Jovix Cafe Counter"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+                <div
+                  style={{
+                    position: 'absolute',
+                    bottom: '0.7rem',
+                    left: '0.7rem',
+                    right: '0.7rem',
+                    background: 'rgba(255,255,255,0.92)',
+                    backdropFilter: 'blur(8px)',
+                    borderRadius: '10px',
+                    padding: '0.55rem 0.75rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '0.5rem',
+                    fontSize: '0.76rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                    <img src="/logo.jpg" alt="Jovix" style={{ width: '24px', height: '24px', borderRadius: '6px', objectFit: 'contain' }} />
+                    <strong style={{ color: 'var(--ink)' }}>The Jovix Cafe</strong>
+                  </div>
+                  <span style={{ color: 'var(--accent)', fontWeight: 700 }}>28 Fresh Dishes</span>
+                </div>
               </div>
             </div>
           </section>
 
-          <section style={{ maxWidth: '920px', margin: '0 auto', padding: '2.2rem 1.25rem 3rem' }}>
+          {/* Privileges & Highlights Strip */}
+          <section style={{ maxWidth: '960px', margin: '1.25rem auto 0', padding: '0 1.25rem' }}>
+            <div className="promo-grid">
+              <div className="card" style={{ padding: '0.9rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <span className="icon-badge" style={{ background: '#fdf4ef', color: '#9a4a24' }}>
+                  <Sparkles size={16} />
+                </span>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>10% Combo Privilege</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>Chai/Coffee + Toast, Bun Maska or Jamun</div>
+                </div>
+              </div>
+              <div className="card" style={{ padding: '0.9rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <span className="icon-badge" style={{ background: '#ecfdf3', color: '#156b43' }}>
+                  <Gift size={16} />
+                </span>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Free 10th Beverage</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>Enter your mobile number at checkout</div>
+                </div>
+              </div>
+              <div className="card" style={{ padding: '0.9rem 1rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                <span className="icon-badge" style={{ background: '#eff6ff', color: '#1d4ed8' }}>
+                  <Coffee size={16} />
+                </span>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>Live Kitchen Tracking</div>
+                  <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>Watch your brew &amp; play table games</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section style={{ maxWidth: '960px', margin: '0 auto', padding: '2rem 1.25rem 3rem' }}>
             <div style={{ textAlign: 'center', marginBottom: '1.4rem' }}>
               <div className="eyebrow">The Jovix Cafe Signatures</div>
               <h3 style={{ margin: '0.15rem 0 0', fontSize: '1.5rem' }}>
@@ -569,9 +648,13 @@ export function CustomerOrderView({ tableId, tables, menu }) {
               {signaturePicks.map((item) => (
                 <div key={item.id} className="menu-card">
                   <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                      <CategoryIcon category={item.category} size={15} />
-                      <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', fontWeight: 700 }}>
+                    <div className="dish-photo-wrap">
+                      <img src={getDishPhoto(item)} alt={item.name} className="dish-photo" />
+                      {item.tag && <span className="dish-photo-tag">{item.tag}</span>}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
+                      <CategoryIcon category={item.category} size={14} />
+                      <span style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', fontWeight: 700 }}>
                         {item.category}
                       </span>
                     </div>
@@ -908,22 +991,23 @@ export function CustomerOrderView({ tableId, tables, menu }) {
                   return (
                     <div key={item.id} className={`menu-card ${!item.available ? 'out-of-stock' : ''}`}>
                       <div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                            <CategoryIcon category={item.category} size={15} />
-                            <span style={{ fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: '0.69rem' }}>
+                        <div className="dish-photo-wrap">
+                          <img
+                            src={getDishPhoto(item)}
+                            alt={item.name}
+                            className="dish-photo"
+                            loading="lazy"
+                          />
+                          {item.tag && <span className="dish-photo-tag">{item.tag}</span>}
+                          {!item.available && <div className="dish-photo-out">Out of Stock</div>}
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                            <CategoryIcon category={item.category} size={14} />
+                            <span style={{ fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: '0.68rem' }}>
                               {item.category}
                             </span>
                           </div>
-                          {!item.available ? (
-                            <span style={{ color: 'var(--danger)', fontWeight: 700, fontSize: '0.69rem', background: 'var(--danger-soft)', padding: '0.12rem 0.45rem', borderRadius: '999px' }}>
-                              Out of stock
-                            </span>
-                          ) : item.tag ? (
-                            <span style={{ color: 'var(--ink-muted)', fontWeight: 600, fontSize: '0.68rem', background: 'var(--surface-alt)', padding: '0.12rem 0.48rem', borderRadius: '999px' }}>
-                              {item.tag}
-                            </span>
-                          ) : null}
                         </div>
                         <h3 style={{ margin: '0.1rem 0 0.22rem', fontSize: '1.02rem' }}>{item.name}</h3>
                         <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-muted)', lineHeight: 1.45 }}>
@@ -959,7 +1043,27 @@ export function CustomerOrderView({ tableId, tables, menu }) {
               </div>
 
               {cart.length > 0 && (
-                <div className="card" style={{ padding: '1.2rem' }}>
+                <div className="floating-bag-bar">
+                  <div>
+                    <div style={{ fontSize: '0.86rem', fontWeight: 700 }}>
+                      {cart.reduce((s, c) => s + c.quantity, 0)} item(s) in bag
+                    </div>
+                    <div className="font-mono" style={{ fontSize: '0.76rem', color: '#d4d4d8' }}>
+                      Est. ₹{Math.round(subtotal * 1.05)} (incl. GST)
+                    </div>
+                  </div>
+                  <a
+                    href="#customer-bag"
+                    className="btn btn-sm btn-accent"
+                    style={{ textDecoration: 'none' }}
+                  >
+                    Review &amp; Send Order
+                  </a>
+                </div>
+              )}
+
+              {cart.length > 0 && (
+                <div id="customer-bag" className="card" style={{ padding: '1.2rem' }}>
                   <h3 style={{ margin: '0 0 0.75rem' }}>Your Order ({table?.name})</h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginBottom: '0.9rem' }}>
                     {cart.map((c) => {

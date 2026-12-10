@@ -60,6 +60,11 @@ export function ReceiptModal({ order, onClose, onUpdateBill, onSendBill }) {
         {/* Printable area */}
         <div className="receipt-paper receipt-print-area">
           <div style={{ textAlign: 'center', marginBottom: '0.75rem' }}>
+            <img
+              src="/logo.jpg"
+              alt="The Jovix Cafe"
+              style={{ width: '40px', height: '40px', objectFit: 'contain', borderRadius: '8px', marginBottom: '0.25rem' }}
+            />
             <div style={{ fontWeight: 700, fontSize: '1rem' }}>THE JOVIX CAFE</div>
             <div style={{ fontSize: '0.74rem', color: '#6e5a4f' }}>
               Artisan Coffee &amp; Kitchen · GSTIN 29ABCDE1234F1Z5

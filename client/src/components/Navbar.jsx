@@ -1,5 +1,4 @@
 import {
-  Coffee,
   ChefHat,
   Package,
   BarChart3,
@@ -49,8 +48,12 @@ export function Navbar({
   return (
     <header className="topbar">
       <div className="brand">
-        <div className="brand-icon">
-          <Coffee size={18} />
+        <div className="brand-icon" style={{ background: '#fff', padding: '2px', border: '1px solid var(--border)' }}>
+          <img
+            src="/logo.jpg"
+            alt="The Jovix Cafe Logo"
+            style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: '8px' }}
+          />
         </div>
         <div>
           <h1 className="brand-title">The Jovix Cafe</h1>

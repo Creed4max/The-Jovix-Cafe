@@ -24,6 +24,7 @@ import { api } from '../api.js';
 import { TableQrModal } from './TableQrModal.jsx';
 import { ReservationsModal } from './ReservationsModal.jsx';
 import { CategoryIcon } from './CategoryIcon.jsx';
+import { getDishPhoto } from '../dishMedia.js';
 
 const CATEGORIES = ['All', 'Coffee', 'Tea', 'Snacks', 'Desserts'];
 const QUICK_NOTES = ['Less sugar', 'No ice', 'Warm'];
@@ -671,12 +672,23 @@ export function PosView({
                   className={`menu-card ${!item.available ? 'out-of-stock' : ''}`}
                 >
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.5rem' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <CategoryIcon category={item.category} size={15} />
+                    <div className="dish-photo-wrap">
+                      <img
+                        src={getDishPhoto(item)}
+                        alt={item.name}
+                        className="dish-photo"
+                        loading="lazy"
+                      />
+                      {item.tag && <span className="dish-photo-tag">{item.tag}</span>}
+                      {!item.available && <div className="dish-photo-out">Out of Stock</div>}
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.45rem', marginBottom: '0.35rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                        <CategoryIcon category={item.category} size={14} />
                         <span
                           style={{
-                            fontSize: '0.69rem',
+                            fontSize: '0.68rem',
                             fontWeight: 700,
                             textTransform: 'uppercase',
                             letterSpacing: '0.07em',
@@ -686,37 +698,15 @@ export function PosView({
                           {item.category}
                         </span>
                       </div>
-                      {!item.available ? (
-                        <span
-                          style={{
-                            fontSize: '0.69rem',
-                            fontWeight: 700,
-                            color: 'var(--danger)',
-                            background: 'var(--danger-soft)',
-                            padding: '0.12rem 0.45rem',
-                            borderRadius: '999px',
-                          }}
-                        >
-                          Out of stock
+                      {item.servingsLeft !== null && item.available && (
+                        <span className="font-mono" style={{ fontSize: '0.69rem', color: item.servingsLeft <= 4 ? 'var(--amber)' : 'var(--ink-muted)' }}>
+                          {item.servingsLeft} left
                         </span>
-                      ) : item.tag ? (
-                        <span
-                          style={{
-                            fontSize: '0.68rem',
-                            fontWeight: 600,
-                            color: 'var(--ink-muted)',
-                            background: 'var(--surface-alt)',
-                            padding: '0.12rem 0.48rem',
-                            borderRadius: '999px',
-                          }}
-                        >
-                          {item.tag}
-                        </span>
-                      ) : null}
+                      )}
                     </div>
 
-                    <h3 style={{ margin: '0.1rem 0 0.25rem', fontSize: '1.03rem' }}>{item.name}</h3>
-                    <p style={{ margin: 0, fontSize: '0.79rem', color: 'var(--ink-muted)', lineHeight: 1.44 }}>
+                    <h3 style={{ margin: '0.1rem 0 0.22rem', fontSize: '1.01rem' }}>{item.name}</h3>
+                    <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--ink-muted)', lineHeight: 1.44 }}>
                       {item.description}
                     </p>
                   </div>
