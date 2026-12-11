@@ -730,17 +730,50 @@ button, input, select, textarea {
 }
 
 .floating-bag-bar {
-  position: sticky;
-  bottom: 1rem;
-  z-index: 35;
-  background: #18181b;
-  color: #fff;
+  position: fixed;
+  left: 50%;
+  bottom: max(0.85rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: calc(100% - 1.5rem);
+  max-width: 560px;
+  z-index: 45;
+  background: #241913;
+  color: #faf6f0;
+  border: 1px solid rgba(230, 197, 156, 0.25);
   border-radius: 14px;
-  padding: 0.8rem 1.1rem;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+  padding: 0.72rem 0.95rem;
+  box-shadow: 0 14px 36px rgba(24, 16, 11, 0.32);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-top: 0.5rem;
+  animation: bagSlideUp 0.2s ease-out;
+}
+
+.floating-bag-bar.hidden-in-view {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+}
+
+@keyframes bagSlideUp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-bag-bar,
+  .dish-photo,
+  .menu-card,
+  .table-tile,
+  .kpi-card {
+    animation: none !important;
+    transition: none !important;
+  }
 }

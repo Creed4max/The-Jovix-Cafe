@@ -5,6 +5,7 @@ import {
   UtensilsCrossed,
   ShieldCheck,
   Sparkles,
+  LogOut,
 } from 'lucide-react';
 
 const ROLE_TABS = {
@@ -19,7 +20,9 @@ export function Navbar({
   kitchenCount,
   lowStockCount,
   role,
+  user,
   onChangeRole,
+  onLogout,
   happyHourActive,
   onToggleHappyHour,
 }) {
@@ -109,25 +112,48 @@ export function Navbar({
           }}
         >
           <ShieldCheck size={14} color="#9a4a24" />
-          <select
-            aria-label="Staff Role"
-            value={role}
-            onChange={(e) => onChangeRole(e.target.value)}
-            style={{
-              background: 'transparent',
-              color: 'var(--ink)',
-              border: 'none',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              outline: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            <option value="Admin">Proprietor · Admin</option>
-            <option value="Cashier">Steward · Cashier</option>
-            <option value="Chef">Kitchen · Chef</option>
-          </select>
+          {user?.role === 'Admin' ? (
+            <select
+              aria-label="Staff Role"
+              value={role}
+              onChange={(e) => onChangeRole(e.target.value)}
+              style={{
+                background: 'transparent',
+                color: 'var(--ink)',
+                border: 'none',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                outline: 'none',
+                cursor: 'pointer',
+              }}
+            >
+              <option value="Admin">Proprietor · Admin</option>
+              <option value="Cashier">Steward · Cashier</option>
+              <option value="Chef">Kitchen · Chef</option>
+            </select>
+          ) : (
+            <span
+              style={{
+                color: 'var(--ink)',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+              }}
+            >
+              {user?.displayName || role} · {user?.username}
+            </span>
+          )}
         </div>
+
+        <button
+          type="button"
+          className="btn btn-sm"
+          onClick={onLogout}
+          title={`Sign out (${user?.username || role})`}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+        >
+          <LogOut size={13} />
+          <span>Sign Out</span>
+        </button>
       </div>
     </header>
   );

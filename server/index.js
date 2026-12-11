@@ -12,11 +12,20 @@ import {
   parseNaturalLanguageOrder,
 } from './ai.js';
 import { SIZE_SURCHARGE, ADDON_PRICES, evaluatePromotions } from './promotions.js';
+import {
+  attachUser,
+  clearSessionCookie,
+  createSessionToken,
+  requireAuth,
+  setSessionCookie,
+  verifyCredentials,
+} from './auth.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 initDatabase();
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 3001;
 const sseClients = new Set();
 
@@ -40,6 +49,31 @@ function broadcast(event, data = {}) {
 
 app.use(cors());
 app.use(express.json());
+app.use(attachUser);
+
+// ---- STAFF AUTHENTICATION ----
+app.post('/api/auth/login', (req, res) => {
+  const { username, password } = req.body || {};
+  const user = verifyCredentials(username, password);
+  if (!user) {
+    return res.status(401).json({ error: 'Invalid username or password.' });
+  }
+  const token = createSessionToken(user);
+  setSessionCookie(req, res, token);
+  res.json({ user });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  clearSessionCookie(req, res);
+  res.json({ ok: true });
+});
+
+app.get('/api/auth/me', (req, res) => {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Not signed in.' });
+  }
+  res.json({ user: req.user });
+});
 
 function formatOrder(orderRow) {
   if (!orderRow) return null;
@@ -97,7 +131,7 @@ app.get('/api/events', (req, res) => {
   });
 });
 
-app.get('/api/network-info', (req, res) => {
+app.get('/api/network-info', requireAuth('Admin', 'Cashier', 'Chef'), (req, res) => {
   const nets = os.networkInterfaces();
   const interfaces = [];
   for (const [name, list] of Object.entries(nets)) {
@@ -125,7 +159,7 @@ app.get('/api/settings', (_req, res) => {
   res.json({ happyHourActive: getHappyHourActive() });
 });
 
-app.patch('/api/settings', (req, res) => {
+app.patch('/api/settings', requireAuth('Admin'), (req, res) => {
   if (typeof req.body?.happyHourActive === 'boolean') {
     db.prepare(
       "INSERT INTO settings (key, value) VALUES ('happy_hour_active', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
@@ -172,7 +206,7 @@ app.get('/api/menu', (_req, res) => {
   );
 });
 
-app.post('/api/menu', (req, res) => {
+app.post('/api/menu', requireAuth('Admin', 'Chef'), (req, res) => {
   const { name, category, price, description = '', tag = '' } = req.body || {};
   const validCategories = ['Coffee', 'Tea', 'Snacks', 'Desserts'];
   if (!name || !validCategories.includes(category) || Number(price) <= 0) {
@@ -188,7 +222,7 @@ app.post('/api/menu', (req, res) => {
   res.status(201).json({ ...created, available: Boolean(created.available), ingredients: [] });
 });
 
-app.patch('/api/menu/:id', (req, res) => {
+app.patch('/api/menu/:id', requireAuth('Admin', 'Chef'), (req, res) => {
   const id = Number(req.params.id);
   const existing = db.prepare('SELECT * FROM menu_items WHERE id = ?').get(id);
   if (!existing) return res.status(404).json({ error: 'Menu item not found' });
@@ -271,7 +305,7 @@ app.get('/api/customers/:phone', (req, res) => {
 });
 
 // ---- ORDERS ROUTES ----
-app.get('/api/orders', (req, res) => {
+app.get('/api/orders', requireAuth('Admin', 'Cashier', 'Chef'), (req, res) => {
   const { status, scope } = req.query;
   let query = `
     SELECT o.*, t.name AS table_name
@@ -342,7 +376,8 @@ app.post('/api/orders', (req, res) => {
 
   const cleanPhone = String(customerPhone || '').replace(/\D/g, '');
   const validPay = ['Cash', 'UPI', 'Card'].includes(paymentMethod) ? paymentMethod : 'Cash';
-  const cleanSource = source === 'QR' ? 'QR' : 'POS';
+  const cleanSource = req.user ? (source === 'QR' ? 'QR' : 'POS') : 'QR';
+  const safeDiscountPercent = req.user ? discountPercent : 0;
 
   try {
     db.exec('BEGIN');
@@ -388,7 +423,7 @@ app.post('/api/orders', (req, res) => {
       throw new Error('Order must contain at least one item with quantity >= 1.');
     }
 
-    const promo = evaluatePromotions(resolvedItems, getHappyHourActive(), discountPercent);
+    const promo = evaluatePromotions(resolvedItems, getHappyHourActive(), safeDiscountPercent);
     let discountAmount = Math.round((subtotal * promo.pct) / 100);
     let promoLabel = promo.label;
 
@@ -585,7 +620,7 @@ app.post('/api/orders', (req, res) => {
   }
 });
 
-app.patch('/api/orders/:id/status', (req, res) => {
+app.patch('/api/orders/:id/status', requireAuth('Admin', 'Cashier', 'Chef'), (req, res) => {
   const id = Number(req.params.id);
   const { status } = req.body || {};
   const valid = ['Pending', 'Preparing', 'Served', 'Paid'];
@@ -616,7 +651,7 @@ app.patch('/api/orders/:id/status', (req, res) => {
   res.json(formatOrder(updated));
 });
 
-app.patch('/api/orders/:id/bill', (req, res) => {
+app.patch('/api/orders/:id/bill', requireAuth('Admin', 'Cashier'), (req, res) => {
   const id = Number(req.params.id);
   const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
   if (!existing) return res.status(404).json({ error: 'Order not found.' });
@@ -659,7 +694,7 @@ app.patch('/api/orders/:id/bill', (req, res) => {
   res.json(formatOrder(updated));
 });
 
-app.post('/api/orders/:id/send-bill', (req, res) => {
+app.post('/api/orders/:id/send-bill', requireAuth('Admin', 'Cashier'), (req, res) => {
   const id = Number(req.params.id);
   const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
   if (!existing) return res.status(404).json({ error: 'Order not found.' });
@@ -707,7 +742,7 @@ app.post('/api/orders/:id/send-bill', (req, res) => {
 });
 
 // ---- GUEST SERVICE REQUESTS (Call Waiter / Request Bill) ----
-app.get('/api/service-requests', (_req, res) => {
+app.get('/api/service-requests', requireAuth('Admin', 'Cashier'), (_req, res) => {
   const rows = db
     .prepare(`
       SELECT sr.*, t.name AS table_name
@@ -744,7 +779,7 @@ app.post('/api/service-requests', (req, res) => {
   res.status(201).json(created);
 });
 
-app.patch('/api/service-requests/:id/resolve', (req, res) => {
+app.patch('/api/service-requests/:id/resolve', requireAuth('Admin', 'Cashier'), (req, res) => {
   const id = Number(req.params.id);
   const existing = db.prepare('SELECT * FROM service_requests WHERE id = ?').get(id);
   if (!existing) return res.status(404).json({ error: 'Service request not found.' });
@@ -755,7 +790,7 @@ app.patch('/api/service-requests/:id/resolve', (req, res) => {
 });
 
 // ---- TABLE RESERVATIONS & WAITLIST ----
-app.get('/api/reservations', (_req, res) => {
+app.get('/api/reservations', requireAuth('Admin', 'Cashier'), (_req, res) => {
   const rows = db
     .prepare(`
       SELECT r.*, t.name AS table_name
@@ -768,7 +803,7 @@ app.get('/api/reservations', (_req, res) => {
   res.json(rows);
 });
 
-app.post('/api/reservations', (req, res) => {
+app.post('/api/reservations', requireAuth('Admin', 'Cashier'), (req, res) => {
   const {
     tableId = null,
     guestName,
@@ -814,7 +849,7 @@ app.post('/api/reservations', (req, res) => {
   res.status(201).json(created);
 });
 
-app.patch('/api/reservations/:id', (req, res) => {
+app.patch('/api/reservations/:id', requireAuth('Admin', 'Cashier'), (req, res) => {
   const id = Number(req.params.id);
   const existing = db.prepare('SELECT * FROM reservations WHERE id = ?').get(id);
   if (!existing) return res.status(404).json({ error: 'Reservation not found.' });
@@ -862,7 +897,7 @@ app.post('/api/orders/:id/feedback', (req, res) => {
 });
 
 // ---- INVENTORY ROUTES ----
-app.get('/api/inventory', (_req, res) => {
+app.get('/api/inventory', requireAuth('Admin', 'Chef'), (_req, res) => {
   const forecast = getStockForecast();
   forecast.sort((a, b) => {
     const aLow = a.stock <= a.min_threshold ? 1 : 0;
@@ -902,7 +937,7 @@ function syncMenuAvailabilityFromStock() {
   }
 }
 
-app.post('/api/inventory/:id/restock', (req, res) => {
+app.post('/api/inventory/:id/restock', requireAuth('Admin', 'Chef'), (req, res) => {
   const id = Number(req.params.id);
   const amount = Number(req.body?.amount);
   if (!(amount > 0)) {
@@ -922,7 +957,7 @@ app.post('/api/inventory/:id/restock', (req, res) => {
   });
 });
 
-app.patch('/api/inventory/:id', (req, res) => {
+app.patch('/api/inventory/:id', requireAuth('Admin', 'Chef'), (req, res) => {
   const id = Number(req.params.id);
   const existing = db.prepare('SELECT * FROM ingredients WHERE id = ?').get(id);
   if (!existing) return res.status(404).json({ error: 'Ingredient not found.' });
@@ -959,14 +994,14 @@ app.get('/api/recommendations', (req, res) => {
   res.json({ recommendations });
 });
 
-app.post('/api/ai/parse-order', (req, res) => {
+app.post('/api/ai/parse-order', requireAuth('Admin', 'Cashier'), (req, res) => {
   const text = String(req.body?.text || '');
   const parsed = parseNaturalLanguageOrder(text);
   res.json(parsed);
 });
 
 // ---- DAILY SALES SUMMARY & ANALYTICS ----
-app.get('/api/analytics/daily', (_req, res) => {
+app.get('/api/analytics/daily', requireAuth('Admin', 'Cashier'), (_req, res) => {
   const totals = db
     .prepare(`
       SELECT

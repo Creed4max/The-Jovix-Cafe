@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
   Coffee,
   Plus,
@@ -15,6 +15,7 @@ import {
   BellRing,
   Receipt,
   Users,
+  ShoppingBag,
 } from 'lucide-react';
 import { api } from '../api.js';
 import { QrCodeSvg } from './QrCodeSvg.jsx';
@@ -76,6 +77,8 @@ export function CustomerOrderView({ tableId, tables, menu }) {
   const [feedbackSaved, setFeedbackSaved] = useState(false);
   const [serviceNotice, setServiceNotice] = useState('');
   const [splitWays, setSplitWays] = useState(1);
+  const [isBagInView, setIsBagInView] = useState(false);
+  const bagRef = useRef(null);
 
   const table = tables.find((t) => t.id === Number(tableId)) || tables[0];
 
@@ -227,6 +230,33 @@ export function CustomerOrderView({ tableId, tables, menu }) {
       )
     );
   }
+
+  useEffect(() => {
+    const el = bagRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsBagInView(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsBagInView(entry.isIntersecting),
+      { threshold: 0.15 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [cart.length, viewStep]);
+
+  function scrollToBag() {
+    if (!bagRef.current) return;
+    const reduce =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    bagRef.current.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  const totalCartItems = useMemo(
+    () => cart.reduce((s, c) => s + c.quantity, 0),
+    [cart]
+  );
 
   const subtotal = useMemo(
     () =>
@@ -1043,27 +1073,31 @@ export function CustomerOrderView({ tableId, tables, menu }) {
               </div>
 
               {cart.length > 0 && (
-                <div className="floating-bag-bar">
-                  <div>
-                    <div style={{ fontSize: '0.86rem', fontWeight: 700 }}>
-                      {cart.reduce((s, c) => s + c.quantity, 0)} item(s) in bag
-                    </div>
-                    <div className="font-mono" style={{ fontSize: '0.76rem', color: '#d4d4d8' }}>
-                      Est. ₹{Math.round(subtotal * 1.05)} (incl. GST)
-                    </div>
+                <div
+                  className={`floating-bag-bar ${isBagInView ? 'hidden-in-view' : ''}`}
+                  role="region"
+                  aria-label="Cart summary"
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0 }}>
+                    <ShoppingBag size={16} color="#e6c3a5" style={{ flexShrink: 0 }} />
+                    <span style={{ fontSize: '0.88rem', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {totalCartItems} {totalCartItems === 1 ? 'item' : 'items'} ·{' '}
+                      <span className="font-mono">₹{subtotal}</span>
+                    </span>
                   </div>
-                  <a
-                    href="#customer-bag"
+                  <button
+                    type="button"
                     className="btn btn-sm btn-accent"
-                    style={{ textDecoration: 'none' }}
+                    onClick={scrollToBag}
+                    style={{ flexShrink: 0 }}
                   >
-                    Review &amp; Send Order
-                  </a>
+                    View Cart <ArrowRight size={13} />
+                  </button>
                 </div>
               )}
 
               {cart.length > 0 && (
-                <div id="customer-bag" className="card" style={{ padding: '1.2rem' }}>
+                <div id="customer-bag" ref={bagRef} className="card" style={{ padding: '1.2rem', marginBottom: '3.5rem' }}>
                   <h3 style={{ margin: '0 0 0.75rem' }}>Your Order ({table?.name})</h3>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', marginBottom: '0.9rem' }}>
                     {cart.map((c) => {

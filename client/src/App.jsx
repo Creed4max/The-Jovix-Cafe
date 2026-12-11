@@ -7,6 +7,7 @@ import { MenuInventoryView } from './components/MenuInventoryView.jsx';
 import { SummaryView } from './components/SummaryView.jsx';
 import { ReceiptModal } from './components/ReceiptModal.jsx';
 import { CustomerOrderView } from './components/CustomerOrderView.jsx';
+import { StaffLogin } from './components/StaffLogin.jsx';
 
 const ROLE_DEFAULT_TAB = {
   Admin: 'pos',
@@ -35,6 +36,8 @@ function detectCustomerRoute() {
 
 export default function App() {
   const [customerTableId] = useState(detectCustomerRoute);
+  const [authChecked, setAuthChecked] = useState(() => Boolean(detectCustomerRoute()));
+  const [authUser, setAuthUser] = useState(null);
   const [role, setRole] = useState('Admin');
   const [activeTab, setActiveTab] = useState('pos');
 
@@ -59,30 +62,74 @@ export default function App() {
     return () => clearTimeout(id);
   }, [toast]);
 
+  useEffect(() => {
+    if (customerTableId) return;
+    let active = true;
+    api
+      .getMe()
+      .then((res) => {
+        if (!active || !res?.user) return;
+        setAuthUser(res.user);
+        setRole(res.user.role);
+        setActiveTab(ROLE_DEFAULT_TAB[res.user.role] || 'pos');
+      })
+      .catch(() => {
+        if (active) setAuthUser(null);
+      })
+      .finally(() => {
+        if (active) setAuthChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [customerTableId]);
+
   const loadAll = useCallback(async () => {
     try {
-      const [menuRes, tablesRes, ordersRes, invRes, settingsRes, srRes, resvRes] =
+      if (customerTableId) {
+        const [menuRes, tablesRes, settingsRes] = await Promise.all([
+          api.getMenu(),
+          api.getTables(),
+          api.getSettings(),
+        ]);
+        setMenu(menuRes);
+        setTables(tablesRes);
+        setHappyHourActive(Boolean(settingsRes.happyHourActive));
+        return;
+      }
+
+      if (!authUser) return;
+
+      const userRole = authUser.role;
+      const canSeeInventory = userRole === 'Admin' || userRole === 'Chef';
+      const canSeeFloorMeta = userRole === 'Admin' || userRole === 'Cashier';
+
+      const [menuRes, tablesRes, ordersRes, settingsRes, invRes, srRes, resvRes] =
         await Promise.all([
           api.getMenu(),
           api.getTables(),
           api.getOrders({ scope: 'today' }),
-          api.getInventory(),
           api.getSettings(),
-          api.getServiceRequests(),
-          api.getReservations(),
+          canSeeInventory ? api.getInventory() : Promise.resolve([]),
+          canSeeFloorMeta ? api.getServiceRequests() : Promise.resolve([]),
+          canSeeFloorMeta ? api.getReservations() : Promise.resolve([]),
         ]);
       setMenu(menuRes);
       setTables(tablesRes);
       setOrders(ordersRes);
-      setInventory(invRes);
       setHappyHourActive(Boolean(settingsRes.happyHourActive));
+      setInventory(invRes);
       setServiceRequests(srRes);
       setReservations(resvRes);
       setRefreshKey((k) => k + 1);
     } catch (err) {
-      console.error('Failed to load cafe data:', err);
+      if (err?.status === 401 && !customerTableId) {
+        setAuthUser(null);
+      } else {
+        console.error('Failed to load cafe data:', err);
+      }
     }
-  }, []);
+  }, [customerTableId, authUser]);
 
   useEffect(() => {
     loadAll();
@@ -90,7 +137,7 @@ export default function App() {
 
   // Instant Live Sync via Server-Sent Events (SSE) + 30s fallback
   useEffect(() => {
-    if (customerTableId) return;
+    if (customerTableId || !authUser) return;
     const es = new EventSource('/api/events');
     const refresh = () => loadAll();
 
@@ -126,9 +173,31 @@ export default function App() {
       es.close();
       clearInterval(fallbackId);
     };
-  }, [customerTableId, loadAll, showToast]);
+  }, [customerTableId, authUser, loadAll, showToast]);
+
+  function handleLoginSuccess(user) {
+    setAuthUser(user);
+    setRole(user.role);
+    setActiveTab(ROLE_DEFAULT_TAB[user.role] || 'pos');
+    showToast(`Signed in as ${user.displayName} (${user.role})`);
+  }
+
+  async function handleLogout() {
+    try {
+      await api.logout();
+    } catch {
+      // ignore logout network error
+    }
+    setAuthUser(null);
+    setOrders([]);
+    setInventory([]);
+    setServiceRequests([]);
+    setReservations([]);
+    setReceiptOrder(null);
+  }
 
   function handleRoleChange(nextRole) {
+    if (authUser?.role !== 'Admin') return;
     setRole(nextRole);
     const allowed = ROLE_ALLOWED[nextRole] || ['pos'];
     if (!allowed.includes(activeTab)) {
@@ -213,6 +282,27 @@ export default function App() {
     );
   }
 
+  if (!authChecked) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'grid',
+          placeItems: 'center',
+          background: 'var(--bg, #f7f6f3)',
+          color: 'var(--muted, #6f5b4e)',
+          fontSize: '0.92rem',
+        }}
+      >
+        Verifying staff session...
+      </div>
+    );
+  }
+
+  if (!authUser) {
+    return <StaffLogin onLoginSuccess={handleLoginSuccess} />;
+  }
+
   const kitchenCount = orders.filter(
     (o) => o.status === 'Pending' || o.status === 'Preparing'
   ).length;
@@ -235,7 +325,9 @@ export default function App() {
         kitchenCount={kitchenCount}
         lowStockCount={lowStockItems.length}
         role={role}
+        user={authUser}
         onChangeRole={handleRoleChange}
+        onLogout={handleLogout}
         happyHourActive={happyHourActive}
         onToggleHappyHour={handleToggleHappyHour}
       />
